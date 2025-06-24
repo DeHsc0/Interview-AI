@@ -14,4 +14,17 @@ declare global {
             linkedin ?: string
         }
     }
+
+    interface UserPublicMetadata {
+        data : {
+            role : Role
+            companyName ?: string 
+            description ?: string
+            socialMedia : {
+                x ?: string 
+                github ?: string 
+                linkedin ?: string
+            }
+        }
+    }
 }

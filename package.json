@@ -7,12 +7,15 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "worker": "tsx worker/index.ts"
+    "ws": "tsx --watch ws-server/server.ts"
   },
   "dependencies": {
     "@clerk/elements": "^0.23.29",
     "@clerk/nextjs": "^6.20.0",
+    "@deepgram/sdk": "^4.4.0",
     "@google/genai": "^1.4.0",
+    "@google/generative-ai": "^0.24.1",
+    "@gradio/client": "^1.15.3",
     "@hookform/resolvers": "^5.0.1",
     "@prisma/client": "^6.9.0",
     "@radix-ui/react-collapsible": "^1.1.11",
@@ -26,6 +29,9 @@
     "@radix-ui/react-toast": "^1.2.14",
     "@radix-ui/react-tooltip": "^1.2.7",
     "@types/axios": "^0.9.36",
+    "@types/dom-speech-recognition": "^0.0.6",
+    "@types/wav": "^1.0.4",
+    "@types/ws": "^8.18.1",
     "axios": "^1.9.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -37,9 +43,15 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-hook-form": "^7.57.0",
+    "react-player": "^2.16.0",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1",
     "sonner": "^2.0.5",
     "svix": "^1.66.0",
     "tailwind-merge": "^3.3.0",
+    "wav": "^1.0.2",
+    "wrtc": "^0.4.7",
+    "ws": "^8.18.2",
     "zod": "^3.25.51"
   },
   "devDependencies": {

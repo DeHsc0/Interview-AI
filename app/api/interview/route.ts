@@ -6,17 +6,65 @@ import { extractText, getDocumentProxy } from 'unpdf'
 import {zodResponseFormat} from "openai/helpers/zod"
 import { z } from "zod";
 import prisma from "@/lib/prisma/prisma";
+import { currentUser } from "@clerk/nextjs/server";
+
+export async function GET(req : NextRequest){
+    
+    const user = await currentUser()
+    const userRole = user?.publicMetadata.data.role
+
+    if(!user){
+        return new Response(JSON.stringify({
+            message : "User Dosent Exists"
+        }) , { status : 404 })
+    }
+
+    const userId = user.id
+
+    if(userRole === "hr"){
+        const data = await prisma.interview.findMany({
+            where : {
+                hrId : userId
+            }
+        })
+
+        return new Response(JSON.stringify({
+            data
+        }) , {status : 200})
+    }
+    else{
+        const data = await prisma.interview.findMany({
+            where : {
+                candidateId : userId
+            }
+        })
+        return new Response(JSON.stringify({
+            data
+        }) , {status : 200})
+    }
+
+
+}
 
 export async function POST (req : NextRequest) {
         
     try {
-        
+        const user = await currentUser()
+        const userRole = user?.publicMetadata.data.role
+
+        if(!userRole || userRole !== "hr"){
+            return new Response(JSON.stringify({
+                message : "Forbidden - Only HR can create interviews"
+            }) , { status : 403 })
+        }
+
         const formData = await req.formData();
         
         const jobRole = formData.get("jobRole")?.toString();
         const userId = formData.get("userId")?.toString();
         const jobDescription = formData.get("jobDescription")?.toString();
         const resume = formData.get("resume") as File 
+        const role = formData.get("role")?.toString()
         
         
         if (!jobRole || !userId || !resume || resume.type != "application/pdf") {
@@ -24,7 +72,7 @@ export async function POST (req : NextRequest) {
                 { message : "Missing required fields" },                 
             ), {status : 400}
         );
-    }
+     } 
     
     const bytes = await resume.arrayBuffer()
     
@@ -89,10 +137,12 @@ export async function POST (req : NextRequest) {
                 resumeSummary : data.summary,
                 jobRole,
                 jobDescription : jobDescription || "",
-                hrId : userId,
-                Status : "notStarted",
-                createdAt : Date.now().toString(),
-                updatedAt : Date.now().toString()
+                Hr: {
+                    connect : {
+                        clerkId : userId
+                    }
+                },
+                Status : "notStarted"
             }
         })
 
@@ -104,6 +154,7 @@ export async function POST (req : NextRequest) {
 
     }
     catch(e){
+        console.error(e)
         return new Response(JSON.stringify({ error : e , message : "Something went wrong"}) , {status : 500})
     }
 } 

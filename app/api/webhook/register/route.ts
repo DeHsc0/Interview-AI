@@ -56,6 +56,8 @@ export async function POST(req: Request) {
                 }), { status: 400 })
             }
 
+            console.log(evt.data)
+
             const response = await prisma.user.create({
                 data : {
                     email : email_addresses[0].email_address,
@@ -63,17 +65,19 @@ export async function POST(req: Request) {
                     firstName : first_name,
                     lastName : last_name,
                     role : unsafe_metadata.role as Role,
-                    description : unsafe_metadata.description,
-                    companyName : unsafe_metadata.companyName,
-                    github : unsafe_metadata.socialMedia.github, 
-                    linkedin : unsafe_metadata.socialMedia.linkedin,
-                    x : unsafe_metadata.socialMedia.x
+                    description : unsafe_metadata?.description,
+                    companyName : unsafe_metadata?.companyName,
+                    github : unsafe_metadata?.socialMedia?.github, 
+                    linkedin : unsafe_metadata?.socialMedia?.linkedin,
+                    x : unsafe_metadata?.socialMedia?.x
                 }
             })
 
+            const data = {...unsafe_metadata}
+
             const updateMetadata = (await clerkClient()).users.updateUserMetadata(id , {
                 publicMetadata : {
-                    data : unsafe_metadata
+                    data
                 },
                 unsafeMetadata : undefined
             })
@@ -86,7 +90,8 @@ export async function POST(req: Request) {
         } catch (err) {
             console.error("Database error:", err)
             return new Response(JSON.stringify({ 
-                error: "Failed to create user" 
+                error: "Failed to create user",
+                err
             }), { status: 500 })
         }
     } else if(evtType === "user.deleted"){
