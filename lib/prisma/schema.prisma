@@ -10,7 +10,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  url      =  "postgresql://neondb_owner:npg_leRXC3z1fuEO@ep-sweet-truth-aqmcr14r-pooler.c-8.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require" // env("DATABASE_URL")
 }
 
 
@@ -38,6 +38,7 @@ model User {
   firstName            String
   lastName             String
   role                 Role
+  description          String?
   github               String?
   linkedin             String?
   x                    String?

@@ -29,6 +29,7 @@ import { z } from "zod"
 import { createInterview } from "@/lib/types/zod";
 import { Textarea } from "./ui/textarea";
 import { FormEventHandler, useEffect, useState } from "react";
+import Link from "next/link";
 import { toast, Toaster } from "sonner"
 import axios from "axios";
 import { useAuth } from "@clerk/nextjs";
@@ -67,17 +68,19 @@ export  function HrDashboard () {
         }
       }
 
-    useEffect(() => {
-        const getInterviews = async () => {
+    const getInterviews = async () => {
+        try {
             const response = await axios.get("/api/interview")
-            console.log((response.data as any).data)
-            if(response.status === 200){
-                setInterviewData(() => (response.data as any).data)
+            if (response.status === 200) {
+                setInterviewData((response.data as any).data)
             }
+        } catch {
+            toast("Failed to load interviews")
         }
+    }
 
+    useEffect(() => {
         getInterviews()
-        
     } , [])
 
     const form = useForm<z.infer<typeof createInterview >>({
@@ -114,6 +117,8 @@ export  function HrDashboard () {
                 setLoading(false)
                 setOpenDialog(false)
                 form.reset()
+                toast("Interview created successfully")
+                await getInterviews()
             }
            
             if(response.status === 400){
@@ -236,19 +241,39 @@ export  function HrDashboard () {
                 </div>
             </div>
 
-            <div className="grid grid-cols-3 mt-2">
-                <Card>
-                    <CardHeader className="flex justify-between items-center">
-                        <CardTitle className="font-semibold text-lg">
-                            Frontend Developer
-                        </CardTitle>
-                        <div className="rounded-xl flex items-center space-x-1 bg-green-200 p-1">
-                            <CircleCheckBig className="text-green-800 size-4"/>
-                            <h1 className="text-green-800 text-sm">Completed</h1>
-                        </div>
-                    </CardHeader>
-                </Card>
-            </div>            
+            <div className="grid grid-cols-3 gap-4 mt-2">
+                {interviewData?.map((interview) => {
+                    const style = statusStyles[interview.Status]
+                    return (
+                        <Card key={interview.id}>
+                            <CardHeader className="flex justify-between items-center">
+                                <CardTitle className="font-semibold text-lg">
+                                    {interview.jobRole}
+                                </CardTitle>
+                                <div className={`rounded-xl flex items-center space-x-1 ${style.bg} p-1`}>
+                                    {style.icon}
+                                    <h1 className={`${style.text} text-sm`}>{style.label}</h1>
+                                </div>
+                            </CardHeader>
+                            <CardContent className="space-y-2">
+                                <p className="text-sm text-[#A1A1AA] line-clamp-2">
+                                    {interview.resumeSummary}
+                                </p>
+                                <p className="text-sm">
+                                    Resume Score: <span className="font-semibold">{interview.resumeScore}/100</span>
+                                </p>
+                            </CardContent>
+                            <CardFooter>
+                                <Button asChild size={"sm"}>
+                                    <Link href={`/interview?id=${interview.id}`}>
+                                        {interview.Status === "notStarted" ? "Start Interview" : "Join Interview"}
+                                    </Link>
+                                </Button>
+                            </CardFooter>
+                        </Card>
+                    )
+                })}
+            </div>
         </div>
     )
 

@@ -1,5 +1,5 @@
 
-import { ai, openai } from "@/lib/ai";
+import { openai } from "@/lib/ai";
 import { interviewCreation } from "@/lib/types/types";
 import { NextRequest } from "next/server";
 import { extractText, getDocumentProxy } from 'unpdf'

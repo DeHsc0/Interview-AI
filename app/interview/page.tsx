@@ -8,7 +8,6 @@ import ReactPlayer from "react-player"
 import { useSearchParams } from 'next/navigation'
 import { useUser } from '@clerk/nextjs'
 import { Message } from '@/lib/types/types'
-import axios from 'axios'
 
 export default  function Interview(){
 
@@ -107,9 +106,13 @@ export default  function Interview(){
         recorder.ondataavailable = async (e) => {
           if (socketRef.current?.readyState === WebSocket.OPEN) {
 
-            const arrayBuffer = await e.data.arrayBuffer()
-            const base64Audio = Buffer.from(arrayBuffer).toString("base64")
-            
+            const base64Audio = await new Promise<string>((resolve, reject) => {
+              const reader = new FileReader()
+              reader.onload = () => resolve((reader.result as string).split(",")[1])
+              reader.onerror = reject
+              reader.readAsDataURL(e.data)
+            })
+
             socketRef.current.send(JSON.stringify({
               type : "sound",
               role : "candidate",
